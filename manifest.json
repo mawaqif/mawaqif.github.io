@@ -1,0 +1,21 @@
+{
+  "name": "مواقف — مكتبة أفلامك",
+  "short_name": "مواقف",
+  "description": "مكتبة أفلام وقصص مواقف: شورتس وقصص أنيميشن.",
+  "lang": "ar",
+  "dir": "rtl",
+  "id": "/",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "categories": ["entertainment", "video"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

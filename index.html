@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<title>مواقف — مكتبة أفلامك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#08090d;
+    --card:#12161f;
+    --card-2:#171c27;
+    --line:rgba(255,255,255,.075);
+    --txt:#eef1f6;
+    --muted:#8d97a9;
+    --gold:#f6c25b;
+    --gold-2:#e0892f;
+    --radius:18px;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 620px at 82% -12%, rgba(246,194,91,.13), transparent 62%),
+      radial-gradient(820px 520px at 6% 4%, rgba(88,120,255,.10), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"Tajawal","SF Arabic","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  img{display:block}
+  button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  a{color:inherit;text-decoration:none}
+
+  /* ---------- header ---------- */
+  .head{
+    position:sticky;top:0;z-index:40;
+    padding:calc(12px + env(safe-area-inset-top)) 16px 10px;
+    background:linear-gradient(180deg,rgba(8,9,13,.96),rgba(8,9,13,.82) 72%,rgba(8,9,13,0));
+    backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px);
+  }
+  .head-in{max-width:1220px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:11px}
+  .logo{
+    width:42px;height:42px;border-radius:13px;flex:none;
+    background:linear-gradient(145deg,var(--gold),var(--gold-2));
+    display:grid;place-items:center;box-shadow:0 6px 18px rgba(224,137,47,.32);
+  }
+  .logo svg{width:22px;height:22px}
+  .brand h1{margin:0;font-size:20px;font-weight:800;letter-spacing:.2px;line-height:1.1}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--muted);font-weight:500}
+  .badge{
+    margin-inline-start:auto;font-size:11.5px;font-weight:700;color:#0a0b0f;
+    background:linear-gradient(145deg,var(--gold),var(--gold-2));
+    padding:6px 11px;border-radius:999px;white-space:nowrap;
+  }
+
+  /* ---------- search ---------- */
+  .search{
+    margin-top:12px;display:flex;align-items:center;gap:9px;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:11px 13px;
+    transition:border-color .18s, background .18s;
+  }
+  .search:focus-within{border-color:rgba(246,194,91,.5);background:var(--card-2)}
+  .search svg{width:17px;height:17px;color:var(--muted);flex:none}
+  .search input{
+    flex:1;min-width:0;background:none;border:0;outline:0;color:var(--txt);
+    font-size:15px;font-family:inherit;
+  }
+  .search input::placeholder{color:#66707f}
+  .search .x{
+    width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.08);
+    display:none;place-items:center;font-size:13px;color:var(--muted);line-height:1
+  }
+  .search.has .x{display:grid}
+
+  /* ---------- chips ---------- */
+  .chips{
+    display:flex;gap:8px;overflow-x:auto;margin-top:11px;padding-bottom:2px;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;font-size:13px;font-weight:700;color:var(--muted);
+    background:rgba(255,255,255,.045);border:1px solid var(--line);
+    padding:8px 14px;border-radius:999px;transition:.16s;white-space:nowrap;
+  }
+  .chip span{opacity:.62;font-weight:500;font-size:11.5px;margin-inline-start:3px}
+  .chip.on{
+    color:#0a0b0f;border-color:transparent;
+    background:linear-gradient(145deg,var(--gold),var(--gold-2));
+  }
+  .chip.on span{opacity:.7}
+
+  /* ---------- layout ---------- */
+  main{max-width:1220px;margin:0 auto;padding:10px 16px calc(34px + env(safe-area-inset-bottom))}
+
+  .sec{display:flex;align-items:baseline;gap:8px;margin:14px 0 12px}
+  .sec:first-child{margin-top:4px}
+  .sec h3{margin:0;font-size:16px;font-weight:800}
+  .sec span{font-size:12px;color:var(--muted)}
+  .sec .line{flex:1;height:1px;background:linear-gradient(to left,var(--line),transparent)}
+
+  /* ---------- grid ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+  @media(min-width:560px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 14px}}
+  @media(min-width:860px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media(min-width:1180px){.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    overflow:hidden;text-align:start;width:100%;display:block;
+    transition:transform .18s ease, border-color .18s, box-shadow .18s;
+  }
+  .card:active{transform:scale(.975)}
+  @media(hover:hover){.card:hover{transform:translateY(-3px);border-color:rgba(246,194,91,.32);box-shadow:0 14px 28px rgba(0,0,0,.5)}}
+  .thumb{position:relative;background:linear-gradient(135deg,#1b2130,#12161f);overflow:hidden}
+  .thumb img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .35s ease}
+  @media(hover:hover){.card:hover .thumb img{transform:scale(1.045)}}
+  .thumb .dur{
+    position:absolute;bottom:7px;inset-inline-start:7px;
+    background:rgba(4,5,8,.82);color:#e9edf4;font-size:10.5px;font-weight:700;
+    padding:2.5px 6px;border-radius:6px;letter-spacing:.3px;
+    backdrop-filter:blur(3px);
+  }
+  .thumb .mini-play{
+    position:absolute;inset:0;margin:auto;width:38px;height:38px;border-radius:50%;
+    background:rgba(8,9,13,.5);border:1px solid rgba(255,255,255,.3);
+    display:grid;place-items:center;opacity:0;transition:opacity .2s;
+    backdrop-filter:blur(4px);
+  }
+  .thumb .mini-play svg{width:14px;height:14px;margin-inline-start:2px}
+  @media(hover:hover){.card:hover .mini-play{opacity:1}}
+  .card .body{padding:9px 10px 11px}
+  .card .name{
+    margin:0;font-size:13px;font-weight:700;line-height:1.42;color:#e8ecf4;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+    min-height:2.84em;
+  }
+  .card .sub{margin:6px 0 0;font-size:11px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .pill{
+    font-size:10px;font-weight:700;padding:2.5px 7px;border-radius:999px;
+    background:rgba(246,194,91,.13);color:#f3c979;border:1px solid rgba(246,194,91,.22);
+  }
+  .pill.short{background:rgba(120,150,255,.12);color:#a9bcff;border-color:rgba(120,150,255,.25)}
+
+  /* ---------- empty ---------- */
+  .empty{display:none;text-align:center;padding:52px 20px;color:var(--muted)}
+  .empty.on{display:block}
+  .empty .big{font-size:34px;margin-bottom:10px}
+  .empty p{margin:0;font-size:14px}
+
+  /* ---------- player ---------- */
+  .player{
+    position:fixed;inset:0;z-index:90;background:#05060a;
+    display:flex;flex-direction:column;
+    opacity:0;pointer-events:none;transform:translateY(14px);
+    transition:opacity .22s ease, transform .22s ease;
+  }
+  .player.on{opacity:1;pointer-events:auto;transform:none}
+  .p-top{
+    display:flex;align-items:center;gap:10px;
+    padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+    border-bottom:1px solid var(--line);
+  }
+  .p-top .close{
+    width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.08);
+    display:grid;place-items:center;flex:none;
+  }
+  .p-top .close svg{width:16px;height:16px}
+  .p-top .kicker{font-size:11px;color:var(--muted);font-weight:600}
+  .p-top .kicker b{display:block;color:var(--txt);font-size:13px;font-weight:800;margin-top:1px}
+  .p-stage{background:#000;width:100%}
+  .p-stage iframe{display:block;width:100%;aspect-ratio:16/9;border:0;background:#000}
+  .p-poster{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#000;display:grid;place-items:center}
+  .p-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .p-poster .shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(5,6,10,.72),rgba(5,6,10,.18) 60%,rgba(5,6,10,.35))}
+  .p-poster .go{
+    position:relative;z-index:2;display:inline-flex;align-items:center;gap:9px;
+    background:rgba(8,9,13,.6);border:1px solid rgba(255,255,255,.4);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+    color:#fff;font-size:14px;font-weight:800;padding:13px 22px;border-radius:999px;
+    box-shadow:0 10px 26px rgba(0,0,0,.45);
+  }
+  .p-poster .go svg{width:15px;height:15px;margin-inline-start:1px}
+  .p-info{padding:16px 16px calc(26px + env(safe-area-inset-bottom));overflow:auto;flex:1;max-width:900px;width:100%;margin:0 auto}
+  .p-info h2{margin:0;font-size:17px;line-height:1.45;font-weight:800}
+  .dot{width:3px;height:3px;border-radius:50%;background:#5d6675;display:inline-block}
+  .p-meta{margin:10px 0 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+  .p-info .yt{
+    margin-top:16px;display:inline-flex;align-items:center;gap:8px;
+    font-size:13px;font-weight:700;color:var(--txt);
+    background:var(--card);border:1px solid var(--line);
+    padding:10px 14px;border-radius:12px;
+  }
+  .p-info .yt svg{width:15px;height:15px;color:var(--gold)}
+  .p-info .hint{margin:18px 0 0;font-size:11.5px;color:#5f6877;line-height:1.7}
+
+  footer{
+    max-width:1220px;margin:0 auto;padding:6px 16px calc(26px + env(safe-area-inset-bottom));
+    color:#5f6877;font-size:11.5px;text-align:center;
+  }
+  footer a{color:#9aa4b4}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مواقف">
+<meta name="application-name" content="مواقف">
+</head>
+<body>
+
+<header class="head">
+  <div class="head-in">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 5.5h9.5A2.5 2.5 0 0 1 16 8v11H6.5A2.5 2.5 0 0 1 4 16.5v-11Z" fill="#0a0b0f" opacity=".9"/><path d="M16 9.2l4.2-2.4a.7.7 0 0 1 1.05.6v9.2a.7.7 0 0 1-1.05.6L16 14.8V9.2Z" fill="#0a0b0f"/></svg>
+      </div>
+      <div>
+        <h1>مواقف</h1>
+        <p>مكتبة أفلامك</p>
+      </div>
+      <span class="badge">9 عمل</span>
+    </div>
+
+    <label class="search" id="searchWrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+      <input id="q" type="search" inputmode="search" placeholder="دوّر على فيلم…" autocomplete="off" aria-label="بحث">
+      <button class="x" id="clear" type="button" aria-label="مسح">✕</button>
+    </label>
+
+    <nav class="chips" id="chips" aria-label="تصنيفات"></nav>
+  </div>
+</header>
+
+<main>
+  <div id="sections"></div>
+  <div class="empty" id="empty">
+    <div class="big">🔍</div>
+    <p>مفيش فيلم بالاسم ده. جرّب كلمة تانية.</p>
+  </div>
+</main>
+
+<footer>
+  كل الفيديوهات من قناة <a href="https://www.youtube.com/@mawaqif11" target="_blank" rel="noopener">مواقف</a> على يوتيوب.
+</footer>
+
+<section class="player" id="player" aria-hidden="true">
+  <div class="p-top">
+    <button class="close" id="closePlayer" aria-label="قفل">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="kicker">بتتفرج على<b>مواقف</b></div>
+  </div>
+  <div class="p-stage" id="pStage"></div>
+  <div class="p-info">
+    <h2 id="pTitle"></h2>
+    <div class="p-meta" id="pMeta"></div>
+    <a class="yt" id="pYt" href="#" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.6 7.2s-.2-1.4-.8-2c-.7-.8-1.6-.8-2-.9C16.2 4.1 12 4.1 12 4.1h0s-4.2 0-6.8.2c-.4.1-1.3.1-2 .9-.6.6-.8 2-.8 2S2.2 8.8 2.2 10.5v1.6c0 1.6.2 3.3.2 3.3s.2 1.4.8 2c.7.8 1.7.8 2.1.9 1.6.1 6.7.2 6.7.2s4.2 0 6.8-.2c.4-.1 1.3-.1 2-.9.6-.6.8-2 .8-2s.2-1.6.2-3.3v-1.6c0-1.6-.2-3.3-.2-3.3ZM9.9 14V8.7l5.4 2.7-5.4 2.6Z"/></svg>
+      شوفه على يوتيوب
+    </a>
+    <p class="hint" id="pHint">لو الفيديو مش راضي يشتغل هنا، اضغط «شوفه على يوتيوب».</p>
+  </div>
+</section>
+
+<script>
+const VIDEOS = [{"id":"cA-_fjgO_aM","t":"قبل فوات الأوان","l":"0:37","v":29,"d":"2026-12-15T21:38:48+00:00","c":"short","q":"maxresdefault"},{"id":"MpNwVNpVpTE","t":"الأيام دوارة | بكرا هاتبقي أب","l":"0:29","v":3,"d":"2026-12-15T12:00:39+00:00","c":"short","q":"maxresdefault"},{"id":"MuGTEA9Zx-w","t":"دموع السند","l":"0:41","v":2,"d":"2026-12-14T07:30:04+00:00","c":"short","q":"maxresdefault"},{"id":"dP8PrDg9llA","t":"كما تدين تدان","l":"0:50","v":4,"d":"2026-12-13T22:03:39+00:00","c":"short","q":"maxresdefault"},{"id":"YaMKR3CH6ss","t":"يا حبيبي يا بني","l":"1:10","v":3,"d":"2026-12-13T14:28:34+00:00","c":"short","q":"maxresdefault"},{"id":"PsDJzuTqKRA","t":"أنت تشرف بلد يا بابا","l":"0:42","v":3,"d":"2026-12-12T20:22:18+00:00","c":"story","q":"maxresdefault"},{"id":"5EsWB4J0lTc","t":"التضحيات اللي بيقابلها رد الجميل بتكون النهاية سعيدة","l":"0:46","v":73,"d":"2026-12-12T14:54:58+00:00","c":"story","q":"maxresdefault"},{"id":"hktJT9RYhK8","t":"شقى العمر","l":"0:41","v":17,"d":"2026-12-11T20:41:16+00:00","c":"story","q":"maxresdefault"},{"id":"QmzzhFn_WSw","t":"مش ها تعرف قيمة ابوك غير لما يروح","l":"0:31","v":13,"d":"2026-12-11T16:12:29+00:00","c":"story","q":"sddefault"}];
+
+const CATS = [
+  {id:'all',  name:'الكل',           n:9},
+  {id:'short',name:'شورتس',          n:5},
+  {id:'story',name:'قصص أنيميشن',    n:4}
+];
+
+const $  = (s,r=document)=>r.querySelector(s);
+const sectionsEl=$('#sections'), chipsEl=$('#chips'), qEl=$('#q'), emptyEl=$('#empty');
+const player=$('#player'), pStage=$('#pStage'), pTitle=$('#pTitle'), pMeta=$('#pMeta'), pYt=$('#pYt');
+const state={q:'',cat:'all'};
+const EMBED = /^https?:$/.test(location.protocol);
+
+/* ---- بحث عربي مرن ---- */
+const norm = s => (s||'')
+  .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+  .replace(/[ؤئ]/g,'ء')
+  .replace(/\s+/g,' ')
+  .trim()
+  .toLowerCase();
+
+const nf = n => (n||0).toLocaleString('ar-EG');
+const thumb = (id,q='mqdefault') => `https://i.ytimg.com/vi/${id}/${q}.jpg`;
+const ytLink = id => `https://www.youtube.com/watch?v=${id}`;
+
+const NEXTQ = {maxresdefault:'sddefault', sddefault:'hqdefault', hqdefault:'mqdefault', mqdefault:'mqdefault'};
+function imgHTML(v,cls){
+  const q = v.q || 'maxresdefault';
+  return `<img src="${thumb(v.id,q)}" alt="" decoding="async"
+     onerror="this.onerror=null;this.src='${thumb(v.id,NEXTQ[q])}'" class="${cls||''}">`;
+}
+const PLAY_SVG = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12 8 5.2Z"/></svg>';
+
+/* ---- تاريخ نسبي ---- */
+function ago(iso){
+  if(!iso) return '';
+  const t = new Date(iso).getTime();
+  if(isNaN(t)) return '';
+  const days = Math.floor((Date.now()-t)/86400000);
+  if(days <= 0) return 'النهاردة';
+  if(days === 1) return 'امبارح';
+  if(days === 2) return 'قبل يومين';
+  if(days <= 10) return `قبل ${nf(days)} أيام`;
+  if(days <= 45) return `قبل ${nf(Math.max(2,Math.round(days/7)))} أسابيع`;
+  return `قبل ${nf(Math.round(days/30))} شهر`;
+}
+
+/* ---- تصنيفات ---- */
+function renderChips(){
+  chipsEl.innerHTML = CATS.map(c=>
+    `<button class="chip${state.cat===c.id?' on':''}" data-cat="${c.id}">${c.name}<span>${nf(c.n)}</span></button>`
+  ).join('');
+  chipsEl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+    state.cat=b.dataset.cat; renderChips(); render();
+  });
+}
+
+/* ---- كروت ---- */
+function cardHTML(v){
+  return `
+  <button class="card" data-id="${v.id}">
+    <div class="thumb">
+      ${imgHTML(v)}
+      ${v.l?`<span class="dur">${v.l}</span>`:''}
+      <span class="mini-play">${PLAY_SVG}</span>
+    </div>
+    <div class="body">
+      <p class="name">${v.t}</p>
+      <p class="sub">
+        <span class="pill${v.c==='short'?' short':''}">${v.c==='short'?'شورت':'قصة'}</span>
+        <span>${nf(v.v)} مشاهدة</span>
+      </p>
+    </div>
+  </button>`;
+}
+
+function groupHTML(title, items){
+  if(!items.length) return '';
+  return `
+  <div class="sec"><h3>${title}</h3><span>${nf(items.length)}</span><i class="line"></i></div>
+  <div class="grid">${items.map(cardHTML).join('')}</div>`;
+}
+
+function filtered(){
+  const q = norm(state.q);
+  return VIDEOS.filter(v=>{
+    if(state.cat!=='all' && v.c!==state.cat) return false;
+    if(q && !norm(v.t).includes(q)) return false;
+    return true;
+  });
+}
+
+function render(){
+  const list = filtered();
+  const shorts = list.filter(v=>v.c==='short');
+  const films  = list.filter(v=>v.c==='story');
+
+  let html = '';
+  if(state.cat === 'short'){
+    html = groupHTML('شورتس', shorts);
+  } else if(state.cat === 'story'){
+    html = groupHTML('قصص أنيميشن', films);
+  } else if(state.q){
+    html = groupHTML('نتايج البحث', list);
+  } else {
+    html = groupHTML('شورتس', shorts) + groupHTML('قصص أنيميشن', films);
+  }
+
+  sectionsEl.innerHTML = html;
+  emptyEl.classList.toggle('on', list.length===0);
+  sectionsEl.querySelectorAll('.card').forEach(c=>c.onclick=()=>openPlayer(c.dataset.id));
+}
+
+/* ---- مشغّل ---- */
+function openPlayer(id, push=true){
+  const v = VIDEOS.find(x=>x.id===id);
+  if(!v) return;
+  if(EMBED){
+    pStage.innerHTML = `<iframe src="https://www.youtube.com/embed/${v.id}?autoplay=1&rel=0&playsinline=1&modestbranding=1"
+       title="${v.t}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+       allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    $('#pHint').textContent = 'لو الفيديو مش راضي يشتغل هنا، اضغط «شوفه على يوتيوب».';
+  } else {
+    pStage.innerHTML = `<div class="p-poster">
+        ${imgHTML(v)}
+        <div class="shade"></div>
+        <button class="go" type="button">${PLAY_SVG}<span>شغّل الفيلم</span></button>
+      </div>`;
+    pStage.querySelector('.go').onclick = ()=>window.open(ytLink(v.id),'_blank','noopener');
+    $('#pHint').textContent = 'اضغط «شغّل الفيلم» وهيفتح في يوتيوب.';
+  }
+  pTitle.textContent = v.t;
+  pMeta.innerHTML = [
+    v.l?`<span class="pill${v.c==='short'?' short':''}">${v.l}</span>`:'',
+    `<span>${nf(v.v)} مشاهدة</span>`,
+    ago(v.d)?`<i class="dot"></i><span>${ago(v.d)}</span>`:'',
+    `<i class="dot"></i><span>${v.c==='short'?'شورت':'قصة أنيميشن'}</span>`
+  ].join('');
+  pYt.href = ytLink(v.id);
+  player.classList.add('on');
+  player.setAttribute('aria-hidden','false');
+  document.body.style.overflow='hidden';
+  if(push) history.pushState({watch:id}, '', '#watch='+id);
+}
+function closePlayer(){
+  player.classList.remove('on');
+  player.setAttribute('aria-hidden','true');
+  pStage.innerHTML='';
+  document.body.style.overflow='';
+}
+
+$('#closePlayer').onclick = ()=>{
+  if(location.hash.startsWith('#watch=')) history.back(); else closePlayer();
+};
+window.addEventListener('popstate', ()=>{
+  const m = location.hash.match(/^#watch=(.+)$/);
+  if(m) openPlayer(m[1], false); else closePlayer();
+});
+document.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && player.classList.contains('on')) $('#closePlayer').click();
+  if(e.key==='/' && document.activeElement!==qEl){ e.preventDefault(); qEl.focus(); }
+});
+
+/* ---- بحث ---- */
+let t;
+qEl.addEventListener('input', ()=>{
+  clearTimeout(t);
+  t=setTimeout(()=>{
+    state.q = qEl.value;
+    $('#searchWrap').classList.toggle('has', !!qEl.value);
+    render();
+  }, 90);
+});
+$('#clear').onclick = ()=>{
+  qEl.value=''; state.q=''; $('#searchWrap').classList.remove('has'); qEl.focus(); render();
+};
+
+/* ---- إقلاع ---- */
+renderChips();
+render();
+const m = location.hash.match(/^#watch=(.+)$/);
+if(m) openPlayer(m[1], false);
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
+</script>
+</body>
+</html>
