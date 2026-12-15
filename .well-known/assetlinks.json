@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.mawaqif.twa",
+      "sha256_cert_fingerprints": [
+        "28:16:CA:89:90:FB:E7:53:E9:E2:7D:1E:73:E3:31:76:8C:5B:3B:8A:D4:B2:18:88:30:11:F1:50:38:34:40:04"
+      ]
+    }
+  }
+]
