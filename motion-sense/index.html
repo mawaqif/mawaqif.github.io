@@ -142,6 +142,9 @@
   }
   .btn:hover{background:#3d2a28}
   .hint{font-size:13px;color:var(--ink-2);margin:10px 0 0;text-align:center}
+  .or{margin:26px 0 10px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;font-weight:700}
+  .btn-quiet{background:none;color:var(--ink);border:1px solid rgba(77,53,51,.32)}
+  .btn-quiet:hover{background:rgba(77,53,51,.06)}
 
   /* payment */
   .pay{display:grid;gap:12px;margin:6px 0 16px}
@@ -281,20 +284,23 @@
     <h2>إزاي تطلب</h2>
     <ol class="steps">
       <li><span class="step-n">1</span><span class="step-t">اكتب في الخانة دي وصف المقطع اللي عايزه: الفكرة، والحكاية، والكلام اللي عايز يتقال.</span></li>
-      <li><span class="step-n">2</span><span class="step-t">دوس على زرار واتساب، والوصف والإيميل بيوصلوك مكتوبين جاهزين. ابعته وهنرد عليك.</span></li>
+      <li><span class="step-n">2</span><span class="step-t">دوس على زرار الفورم وكمّل بياناتك، أو ابعت الوصف على واتساب والوصف والإيميل بيوصلوك مكتوبين جاهزين.</span></li>
       <li><span class="step-n">3</span><span class="step-t">ادفع بإنستاباي أو فودافون كاش.</span></li>
-      <li><span class="step-n">4</span><span class="step-t">ابعت صورة التحويل على واتساب، والشغل بيبدأ أول ما توصل. التسليم خلال ٢٤ ساعة من تاريخ التحويل.</span></li>
+      <li><span class="step-n">4</span><span class="step-t">ابعت صورة التحويل مع الطلب، والشغل بيبدأ أول ما توصل. التسليم خلال ٢٤ ساعة من تاريخ التحويل.</span></li>
     </ol>
   </section>
 
   <section id="order">
     <h2>الطلب</h2>
+    <a class="btn" id="form-btn" href="https://tally.so/r/NqVlRW" target="_blank" rel="noreferrer">كمّل الطلب من الفورم</a>
+    <p class="hint">الفورم بياخد اسمك ورقمك وإيميلك ووصف المقطع وصورة التحويل.</p>
+    <p class="or">أو ابعت الوصف على واتساب من غير فورم:</p>
     <p>اكتب في الخانة دي وصف المقطع اللي عايزه، والزرار هيوديك على واتساب والوصف مكتوب جاهز.</p>
     <label for="brief">وصف المقطع</label>
     <textarea id="brief" rows="5" placeholder="مثال: مقطع عن صاحب وقف جنب صاحبه في يوم صعب، وآخر لقطة هما الاتنين بيفتكروا بعض."></textarea>
     <label for="email">إيميلك</label>
     <input id="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com">
-    <button class="btn" id="send" type="button">ابعت الوصف على واتساب</button>
+    <button class="btn btn-quiet" id="send" type="button">ابعت الوصف على واتساب</button>
     <p class="hint">لو الزرار مشتغلش، ابعت على واتساب 01000441376</p>
   </section>
 
@@ -372,7 +378,7 @@
     // The floating button steps aside over the form button and the payment cards
     // so it never covers them on a phone.
     if ('IntersectionObserver' in window) {
-      var keepClear = [document.getElementById('send')].concat(
+      var keepClear = [document.getElementById('send'), document.getElementById('form-btn')].concat(
         Array.prototype.slice.call(document.querySelectorAll('.pay-card'))
       );
       var visible = [];
