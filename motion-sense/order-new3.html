@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موشن سينس — نموذج طلب خدمة وتأكيد الحجز</title>
+  <!-- استدعاء خطوط Google Fonts: Cairo للعناوين و Tajawal للنصوص -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: '#140F0C',
+            studioCard: '#1D1612',
+            studioElevated: '#251D17',
+            amberGold: '#E5B25D',
+            amberGoldHover: '#F0C06E',
+            warmCream: '#F5EFE6',
+            mutedGray: '#B8AFA6',
+          },
+          fontFamily: {
+            heading: ['Cairo', 'sans-serif'],
+            body: ['Tajawal', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #140F0C;
+      color: #F5EFE6;
+      font-family: 'Tajawal', sans-serif;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Cairo', sans-serif;
+    }
+    /* إضاءة سبوت لايت علوية تحاكي أجواء الاستوديو */
+    .studio-spotlight {
+      background: radial-gradient(circle at 50% 0%, rgba(229, 178, 93, 0.16) 0%, rgba(20, 15, 12, 0) 68%);
+    }
+    /* حدود دافئة أنيقة للبطاقات */
+    .studio-border {
+      border: 1px solid rgba(229, 178, 93, 0.2);
+    }
+    .studio-border-strong {
+      border: 1px solid rgba(229, 178, 93, 0.45);
+    }
+    /* تنسيق حقول الإدخال */
+    .studio-input {
+      background-color: #140F0C;
+      border: 1px solid rgba(229, 178, 93, 0.22);
+      color: #F5EFE6;
+      transition: all 0.2s ease;
+    }
+    .studio-input:focus {
+      outline: none;
+      border-color: #E5B25D;
+      box-shadow: 0 0 0 3px rgba(229, 178, 93, 0.15);
+    }
+    .studio-input::placeholder {
+      color: #7D746C;
+    }
+    /* أيقونة التاريخ في الوضع الداكن */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(0.3) saturate(2) hue-rotate(5deg);
+      cursor: pointer;
+    }
+    /* شريط التمرير */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #140F0C;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #332820;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #E5B25D;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-amberGold selection:text-espresso">
+
+  <!-- إشعار عائم (Toast) للنسخ والتنبيهات -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+    <div id="toastInner" class="bg-studioElevated studio-border-strong text-warmCream px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+      <span id="toastIcon" class="text-amberGold">✓</span>
+      <span id="toastText">تم النسخ بنجاح</span>
+    </div>
+  </div>
+
+  <!-- الهيدر وإضاءة الاستوديو -->
+  <header class="studio-spotlight pt-10 pb-8 px-4 border-b border-amberGold/10">
+    <div class="max-w-3xl mx-auto text-center">
+      <!-- شعار موشن سينس المخصص (SVG) -->
+      <div class="inline-flex flex-col items-center justify-center mb-4">
+        <div class="p-4 rounded-3xl bg-studioCard/80 studio-border shadow-xl mb-3">
+          <svg width="78" height="58" viewBox="0 0 88 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="شعار موشن سينس">
+            <!-- ثلاثة خطوط حركة دائرية باللون الذهبي الكهرماني على اليسار -->
+            <rect x="10" y="15" width="18" height="6" rx="3" fill="#E5B25D" />
+            <rect x="3" y="29" width="25" height="6" rx="3" fill="#E5B25D" />
+            <rect x="15" y="43" width="13" height="6" rx="3" fill="#E5B25D" />
+            <!-- مثلث التشغيل باللون الكريمي الدافئ -->
+            <path d="M36 9.5C36 7.85 37.82 6.84 39.22 7.72L78.4 30.22C79.72 30.98 79.72 32.88 78.4 33.64L39.22 56.14C37.82 57.02 36 56.01 36 54.36V9.5Z" fill="#F5EFE6" />
+          </svg>
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-warmCream">
+          موشن سينس
+        </h1>
+        <p class="text-amberGold font-heading font-bold text-sm sm:text-base mt-1">
+          أنيميشن وقصص قصيرة — نموذج طلب خدمة وتأكيد الحجز
+        </p>
+      </div>
+
+      <p class="text-mutedGray text-sm sm:text-base max-w-xl mx-auto leading-relaxed">
+        املأ تفاصيل مقطعك وأرفق إيصال التحويل، وبضغطة واحدة هيتجهز طلبك بالكامل ويتبعت مباشرة على واتساب لبدء التنفيذ فوراً.
+      </p>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي للنموذج -->
+  <main class="max-w-3xl mx-auto px-4 py-8 space-y-6">
+    <form id="orderForm" novalidate class="space-y-6">
+
+      <!-- القسم الأول: بيانات العميل -->
+      <section class="bg-studioCard studio-border rounded-3xl p-5 sm:p-7 shadow-lg">
+        <div class="flex items-center gap-3 mb-5">
+          <span class="w-9 h-9 rounded-2xl bg-amberGold/15 text-amberGold font-heading font-extrabold flex items-center justify-center text-base border border-amberGold/30">
+            ١
+          </span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-warmCream">بيانات العميل</h2>
+            <p class="text-xs sm:text-sm text-mutedGray">عشان نقدر نتواصل معاك بخصوص طلبك</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <!-- اسم العميل -->
+          <div class="sm:col-span-2">
+            <label for="clientName" class="block text-sm font-medium text-warmCream mb-1.5">
+              اسم العميل <span class="text-amberGold">*</span>
+            </label>
+            <input
+              type="text"
+              id="clientName"
+              name="clientName"
+              required
+              placeholder="مثال: أحمد محمود"
+              class="studio-input w-full rounded-2xl px-4 py-3 text-sm"
+            />
+            <p id="err-clientName" class="hidden text-xs text-red-400 mt-1.5">من فضلك اكتب اسمك بالكامل</p>
+          </div>
+
+          <!-- رقم الواتساب الخاص بالعميل -->
+          <div class="sm:col-span-2">
+            <label for="clientWhatsapp" class="block text-sm font-medium text-warmCream mb-1.5">
+              رقم الواتساب الخاص بك <span class="text-amberGold">*</span>
+            </label>
+            <input
+              type="tel"
+              id="clientWhatsapp"
+              name="clientWhatsapp"
+              required
+              dir="ltr"
+              placeholder="010XXXXXXXX"
+              class="studio-input w-full rounded-2xl px-4 py-3 text-sm text-right"
+            />
+            <p id="err-clientWhatsapp" class="hidden text-xs text-red-400 mt-1.5">من فضلك أدخل رقم واتساب صحيح للتواصل</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم الثاني: تفاصيل المقطع المطلوب -->
+      <section class="bg-studioCard studio-border rounded-3xl p-5 sm:p-7 shadow-lg space-y-6">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-2xl bg-amberGold/15 text-amberGold font-heading font-extrabold flex items-center justify-center text-base border border-amberGold/30">
+            ٢
+          </span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-warmCream">تفاصيل المقطع المطلوب</h2>
+            <p class="text-xs sm:text-sm text-mutedGray">اكتب فكرة المقطع والكلام اللي عايزه بالتفصيل</p>
+          </div>
+        </div>
+
+        <!-- وصف المقطع والفكرة المطلوبة -->
+        <div>
+          <label for="videoDescription" class="block text-sm font-medium text-warmCream mb-1.5">
+            وصف المقطع والفكرة المطلوبة <span class="text-amberGold">*</span>
+          </label>
+          <textarea
+            id="videoDescription"
+            name="videoDescription"
+            rows="4"
+            required
+            placeholder="احكيلنا باختصار عن فكرة المقطع، الهدف منه (زيادة مبيعات / تعريف بالخدمة / قصة تفاعلية)، والرسالة الأساسية اللي عايز توصلها لجمهورك..."
+            class="studio-input w-full rounded-2xl px-4 py-3 text-sm leading-relaxed"
+          ></textarea>
+          <p id="err-videoDescription" class="hidden text-xs text-red-400 mt-1.5">من فضلك اكتب وصف مختصر لفكرة المقطع المطلوب</p>
+        </div>
+      </section>
+
+      <!-- القسم الثالث: بيانات الدفع وإرفاق إيصال التحويل -->
+      <section class="bg-studioCard studio-border rounded-3xl p-5 sm:p-7 shadow-lg space-y-6">
+        <div class="flex items-center gap-3">
+          <span class="w-9 h-9 rounded-2xl bg-amberGold/15 text-amberGold font-heading font-extrabold flex items-center justify-center text-base border border-amberGold/30">
+            ٣
+          </span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-warmCream">بيانات الدفع وإرفاق إيصال التحويل</h2>
+            <p class="text-xs sm:text-sm text-mutedGray">انسخ رقم التحويل المناسب ليك، وبعد التحويل ارفع صورة الإيصال</p>
+          </div>
+        </div>
+
+        <!-- بطاقات أرقام الدفع مع النسخ السريع -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <!-- إنستاباي -->
+          <div class="bg-studioElevated studio-border rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-amberGold bg-amberGold/10 px-2.5 py-0.5 rounded-full">InstaPay</span>
+                <span class="text-xs text-mutedGray">إنستاباي</span>
+              </div>
+              <div dir="ltr" class="text-base sm:text-lg font-heading font-extrabold text-warmCream tracking-wider text-right mt-2">
+                01068506630
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="copyPaymentNumber('01068506630', 'إنستاباي')"
+              class="w-full py-2 px-3 rounded-xl bg-espresso hover:bg-amberGold hover:text-espresso text-amberGold border border-amberGold/30 text-xs font-heading font-bold transition-all flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>نسخ الرقم</span>
+            </button>
+          </div>
+
+          <!-- فودافون كاش 1 -->
+          <div class="bg-studioElevated studio-border rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-red-400 bg-red-500/10 px-2.5 py-0.5 rounded-full">Vodafone Cash</span>
+                <span class="text-xs text-mutedGray">رقم ١</span>
+              </div>
+              <div dir="ltr" class="text-base sm:text-lg font-heading font-extrabold text-warmCream tracking-wider text-right mt-2">
+                01068506630
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="copyPaymentNumber('01068506630', 'فودافون كاش (١)')"
+              class="w-full py-2 px-3 rounded-xl bg-espresso hover:bg-amberGold hover:text-espresso text-amberGold border border-amberGold/30 text-xs font-heading font-bold transition-all flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>نسخ الرقم</span>
+            </button>
+          </div>
+
+          <!-- فودافون كاش 2 -->
+          <div class="bg-studioElevated studio-border rounded-2xl p-4 flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-red-400 bg-red-500/10 px-2.5 py-0.5 rounded-full">Vodafone Cash</span>
+                <span class="text-xs text-mutedGray">رقم ٢</span>
+              </div>
+              <div dir="ltr" class="text-base sm:text-lg font-heading font-extrabold text-warmCream tracking-wider text-right mt-2">
+                01000441376
+              </div>
+            </div>
+            <button
+              type="button"
+              onclick="copyPaymentNumber('01000441376', 'فودافون كاش (٢)')"
+              class="w-full py-2 px-3 rounded-xl bg-espresso hover:bg-amberGold hover:text-espresso text-amberGold border border-amberGold/30 text-xs font-heading font-bold transition-all flex items-center justify-center gap-1.5"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              <span>نسخ الرقم</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- اختيار وسيلة الدفع ورقم المحوّل منه -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium text-warmCream mb-2">وسيلة الدفع المستخدمة</label>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="paymentMethod" value="إنستاباي (InstaPay)" checked class="peer sr-only" />
+                <div class="p-3 rounded-2xl text-center text-sm font-heading font-bold border border-amberGold/20 bg-espresso/70 text-mutedGray peer-checked:border-amberGold peer-checked:bg-studioElevated peer-checked:text-warmCream transition-all">
+                  إنستاباي
+                </div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="paymentMethod" value="فودافون كاش (Vodafone Cash)" class="peer sr-only" />
+                <div class="p-3 rounded-2xl text-center text-sm font-heading font-bold border border-amberGold/20 bg-espresso/70 text-mutedGray peer-checked:border-amberGold peer-checked:bg-studioElevated peer-checked:text-warmCream transition-all">
+                  فودافون كاش
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="senderAccount" class="block text-sm font-medium text-warmCream mb-2">
+              الرقم أو الحساب المحوّل منه
+            </label>
+            <input
+              type="text"
+              id="senderAccount"
+              name="senderAccount"
+              placeholder="مثال: 010XXXXXXXX أو اسم حساب إنستاباي"
+              class="studio-input w-full rounded-2xl px-4 py-3 text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- مربع رفع صورة إيصال التحويل -->
+        <div>
+          <label class="block text-sm font-medium text-warmCream mb-2">
+            إرفاق صورة إيصال التحويل (سكرين شوت)
+          </label>
+
+          <div
+            id="dropZone"
+            class="relative border-2 border-dashed border-amberGold/35 hover:border-amberGold rounded-3xl p-6 text-center bg-espresso/60 transition-all cursor-pointer"
+          >
+            <input
+              type="file"
+              id="receiptInput"
+              accept="image/*"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+            />
+
+            <!-- الحالة الافتراضية قبل الرفع -->
+            <div id="uploadPlaceholder" class="space-y-2 pointer-events-none">
+              <div class="w-12 h-12 rounded-2xl bg-amberGold/15 text-amberGold mx-auto flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <p class="text-sm font-bold text-warmCream">اضغط لاختيار صورة إيصال التحويل أو اسحبها هنا</p>
+              <p class="text-xs text-mutedGray">يدعم صور PNG, JPG, WEBP</p>
+            </div>
+
+            <!-- معاينة الصورة بعد الاختيار -->
+            <div id="uploadPreview" class="hidden relative z-10 flex flex-col sm:flex-row items-center gap-4 text-right">
+              <img id="receiptThumb" src="" alt="معاينة إيصال التحويل" class="w-24 h-24 object-cover rounded-2xl border border-amberGold/40 shrink-0" />
+              <div class="flex-1 min-w-0">
+                <div class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full mb-1">
+                  <span>✓ تم إرفاق الإيصال بنجاح</span>
+                </div>
+                <p id="receiptFileName" class="text-sm font-medium text-warmCream truncate">receipt.jpg</p>
+                <p class="text-xs text-mutedGray mt-0.5">جاهز للإرسال مع تفاصيل الطلب</p>
+              </div>
+              <button
+                type="button"
+                id="removeReceiptBtn"
+                class="px-3.5 py-2 rounded-xl bg-red-500/15 hover:bg-red-500/25 text-red-300 text-xs font-bold transition-all shrink-0"
+              >
+                حذف / تغيير
+              </button>
+            </div>
+          </div>
+
+          <!-- ملاحظة توضيحية لإرفاق الصورة في واتساب -->
+          <div class="mt-3 p-3.5 rounded-2xl bg-amberGold/10 border border-amberGold/25 flex items-start gap-2.5">
+            <span class="text-amberGold text-base mt-0.5">💡</span>
+            <p class="text-xs sm:text-sm text-warmCream/90 leading-relaxed">
+              عند الضغط على زر الإرسال بالأسفل، هيفتح معاك <strong>واتساب</strong> ومكتوب فيه كل تفاصيل طلبك جاهزة تلقائياً — كل اللي عليك تبعت صورة إيصال التحويل في نفس المحادثة لتأكيد الحجز فوراً.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- القسم الرابع: معاينة الرسالة واختيار رقم واتساب الإرسال -->
+      <section class="bg-studioCard studio-border rounded-3xl p-5 sm:p-7 shadow-lg space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+            <h3 class="text-base sm:text-lg font-bold text-warmCream">معاينة رسالة الطلب الجاهزة للواتساب</h3>
+          </div>
+          <button
+            type="button"
+            id="togglePreviewBtn"
+            class="text-xs font-heading font-bold text-amberGold hover:underline"
+          >
+            إخفاء المعاينة
+          </button>
+        </div>
+
+        <div id="livePreviewContainer" class="bg-espresso studio-border rounded-2xl p-4">
+          <pre id="livePreviewText" class="whitespace-pre-wrap font-body text-xs sm:text-sm text-warmCream/90 leading-relaxed"></pre>
+        </div>
+
+        <!-- رقم استقبال الطلبات على واتساب (رقم واحد) -->
+        <div>
+          <label class="block text-xs sm:text-sm font-medium text-mutedGray mb-2">الطلب بيتحوّل على واتساب:</label>
+          <div class="p-3 rounded-2xl border border-amberGold/30 bg-studioElevated flex items-center justify-between">
+            <span class="text-xs font-medium text-warmCream">رقم الطلبات (واتساب)</span>
+            <span dir="ltr" class="text-sm font-heading font-extrabold text-amberGold">01000441376</span>
+          </div>
+        </div>
+
+        <!-- زر الإرسال الرئيسي -->
+        <button
+          type="submit"
+          class="w-full py-4 px-6 rounded-2xl bg-amberGold hover:bg-amberGoldHover text-espresso font-heading font-extrabold text-base sm:text-lg shadow-xl shadow-amberGold/15 transition-all transform active:scale-[0.99] flex items-center justify-center gap-3"
+        >
+          <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24">
+            <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+          </svg>
+          <span>إرسال الطلب الآن عبر واتساب</span>
+        </button>
+      </section>
+    </form>
+
+    <!-- بانر/نافذة التأكيد بعد الإرسال -->
+    <div id="confirmationBanner" class="hidden bg-studioElevated studio-border-strong rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 text-xl font-bold">
+          ✓
+        </div>
+        <div class="space-y-1">
+          <h3 class="text-lg font-heading font-extrabold text-warmCream">تم تأكيد الطلب</h3>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="text-xs text-mutedGray">رقم الطلب</span>
+            <span id="orderRefDisplay" dir="ltr" class="font-heading font-extrabold text-amberGold text-xl tracking-wider">—</span>
+            <button
+              type="button"
+              onclick="copyOrderRef()"
+              class="text-xs font-heading font-bold text-amberGold hover:underline"
+            >
+              نسخ الرقم
+            </button>
+          </div>
+          <p class="text-sm text-mutedGray leading-relaxed">
+            لا تنسَ إرفاق <strong>صورة إيصال التحويل</strong> داخل محادثة واتساب لتأكيد حجزك في جدول تنفيذ <strong>موشن سينس</strong> فوراً.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3 pt-1">
+        <a
+          id="reopenWhatsappLink"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 min-w-[200px] py-3 px-4 rounded-2xl bg-amberGold hover:bg-amberGoldHover text-espresso font-heading font-bold text-sm text-center transition-all"
+        >
+          فتح واتساب مرة أخرى
+        </a>
+        <button
+          type="button"
+          onclick="copyOrderSummaryManually()"
+          class="flex-1 min-w-[200px] py-3 px-4 rounded-2xl bg-espresso hover:bg-studioCard text-warmCream border border-amberGold/35 font-heading font-bold text-sm transition-all"
+        >
+          نسخ نص الطلب يدوياً
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- الفوتر -->
+  <footer class="max-w-3xl mx-auto px-4 py-8 text-center text-xs text-mutedGray border-t border-amberGold/10 mt-6">
+    <p class="font-heading font-bold text-warmCream/80 mb-1">موشن سينس — أنيميشن وقصص قصيرة</p>
+    <p>محتوى يخطف العين من أول ثانية • جميع الحقوق محفوظة</p>
+  </footer>
+
+  <script>
+    // الحالة الافتراضية للاختيارات التفاعلية
+    const state = {
+      receiptFileName: '',
+    };
+
+    // رقم الطلب: يتولّد مرة واحدة ويثبت مع نفس العميل في نفس الجلسة
+    const ORDER_REF_KEY = 'msOrderRef';
+    function makeOrderRef() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return 'MS-' + out;
+    }
+    function getOrderRef() {
+      let ref = null;
+      try { ref = sessionStorage.getItem(ORDER_REF_KEY); } catch (e) {}
+      if (!ref || !/^MS-[A-Z0-9]{5}$/.test(ref)) {
+        ref = makeOrderRef();
+        try { sessionStorage.setItem(ORDER_REF_KEY, ref); } catch (e) {}
+      }
+      return ref;
+    }
+    function copyOrderRef() {
+      copyTextToClipboard(getOrderRef(), 'تم نسخ رقم الطلب ✓');
+    }
+
+    // عناصر DOM الأساسية
+    const form = document.getElementById('orderForm');
+    const livePreviewText = document.getElementById('livePreviewText');
+    const togglePreviewBtn = document.getElementById('togglePreviewBtn');
+    const livePreviewContainer = document.getElementById('livePreviewContainer');
+    const receiptInput = document.getElementById('receiptInput');
+    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    const uploadPreview = document.getElementById('uploadPreview');
+    const receiptThumb = document.getElementById('receiptThumb');
+    const receiptFileNameEl = document.getElementById('receiptFileName');
+    const removeReceiptBtn = document.getElementById('removeReceiptBtn');
+    const confirmationBanner = document.getElementById('confirmationBanner');
+    const reopenWhatsappLink = document.getElementById('reopenWhatsappLink');
+
+    // دالة إظهار إشعار Toast
+    let toastTimeout;
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastText.textContent = message;
+      toastIcon.textContent = isError ? '!' : '✓';
+      toastIcon.className = isError ? 'text-red-400 font-bold' : 'text-amberGold font-bold';
+
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    // نسخ نص إلى الحافظة باستخدام document.execCommand لضمان التوافق داخل iFrame
+    function copyTextToClipboard(text, successMsg) {
+      const tempTextArea = document.createElement('textarea');
+      tempTextArea.value = text;
+      tempTextArea.style.position = 'fixed';
+      tempTextArea.style.left = '-9999px';
+      document.body.appendChild(tempTextArea);
+      tempTextArea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('تعذر النسخ تلقائياً، يرجى النسخ يدوياً', true);
+      }
+      document.body.removeChild(tempTextArea);
+    }
+
+    // نسخ أرقام الدفع
+    function copyPaymentNumber(number, label) {
+      copyTextToClipboard(number, `تم نسخ رقم ${label}: ${number} ✓`);
+    }
+
+    function setupSelectableGroup(containerId, stateKey, activeClasses, inactiveClasses) {
+      const container = document.getElementById(containerId);
+      const buttons = container.querySelectorAll('button');
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          buttons.forEach((b) => {
+            b.classList.remove(...activeClasses);
+            b.classList.add(...inactiveClasses);
+            const dot = b.querySelector('span:last-child');
+            if (containerId === 'executionStatusGroup' && dot) {
+              dot.className = 'w-2.5 h-2.5 rounded-full bg-transparent border border-mutedGray/40';
+            }
+          });
+
+          btn.classList.remove(...inactiveClasses);
+          btn.classList.add(...activeClasses);
+          const activeDot = btn.querySelector('span:last-child');
+          if (containerId === 'executionStatusGroup' && activeDot) {
+            activeDot.className = 'w-2.5 h-2.5 rounded-full bg-amberGold';
+          }
+
+          state[stateKey] = btn.getAttribute('data-value');
+          updateLivePreview();
+        });
+      });
+    }
+
+    // إدارة رفع صورة إيصال التحويل ومعاينتها
+    receiptInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (!file.type.startsWith('image/')) {
+        showToast('يرجى اختيار ملف صورة صحيح للإيصال', true);
+        receiptInput.value = '';
+        return;
+      }
+
+      state.receiptFileName = file.name;
+      receiptFileNameEl.textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        receiptThumb.src = event.target.result;
+        uploadPlaceholder.classList.add('hidden');
+        uploadPreview.classList.remove('hidden');
+        updateLivePreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removeReceiptBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      receiptInput.value = '';
+      state.receiptFileName = '';
+      receiptThumb.src = '';
+      uploadPreview.classList.add('hidden');
+      uploadPlaceholder.classList.remove('hidden');
+      updateLivePreview();
+    });
+
+    // إظهار / إخفاء المعاينة الحية
+    togglePreviewBtn.addEventListener('click', () => {
+      const isHidden = livePreviewContainer.classList.toggle('hidden');
+      togglePreviewBtn.textContent = isHidden ? 'إظهار المعاينة' : 'إخفاء المعاينة';
+    });
+
+    // بناء نص رسالة واتساب المنسّق
+    function buildFormattedOrderMessage() {
+      const clientName = document.getElementById('clientName').value.trim() || '—';
+      const clientWhatsapp = document.getElementById('clientWhatsapp').value.trim() || '—';
+      const videoDescription = document.getElementById('videoDescription').value.trim() || '—';
+      const paymentMethodEl = document.querySelector('input[name="paymentMethod"]:checked');
+      const paymentMethod = paymentMethodEl ? paymentMethodEl.value : 'إنستاباي (InstaPay)';
+      const senderAccount = document.getElementById('senderAccount').value.trim() || 'سيتم التوضيح مع الإيصال';
+      const receiptStatus = state.receiptFileName
+        ? `هرفق صورة التحويل (${state.receiptFileName}) في المحادثة`
+        : 'هرفق صورة التحويل في المحادثة';
+
+      return [
+        `*رقم الطلب: ${getOrderRef()}*`,
+        '*طلب خدمة جديد — موشن سينس*',
+        '━━━━━━━━━━━━━━',
+        `*اسم العميل:* ${clientName}`,
+        `*رقم الواتساب:* ${clientWhatsapp}`,
+        '',
+        '*تفاصيل المقطع المطلوب:*',
+        `*وصف الفكرة والمقطع:*`,
+        `${videoDescription}`,
+        '',
+        '*بيانات الدفع وتأكيد الحجز:*',
+        `• *وسيلة الدفع:* ${paymentMethod}`,
+        `• *الحساب / الرقم المحوّل منه:* ${senderAccount}`,
+        `• *حالة إيصال التحويل:* ${receiptStatus}`,
+        '━━━━━━━━━━━━━━',
+        'هرفق صورة إيصال التحويل في المحادثة دي حالًا لتأكيد الحجز.',
+      ].join('\n');
+    }
+
+    // تحديث المعاينة الحية عند أي تعديل في الحقول
+    function updateLivePreview() {
+      livePreviewText.textContent = buildFormattedOrderMessage();
+    }
+
+    form.addEventListener('input', updateLivePreview);
+    form.addEventListener('change', updateLivePreview);
+
+    // نسخ نص الطلب يدوياً كخيار احتياطي
+    function copyOrderSummaryManually() {
+      copyTextToClipboard(buildFormattedOrderMessage(), 'تم نسخ نص الطلب بالكامل ✓');
+    }
+
+    // التحقق من الحقول المطلوبة وإرسال الطلب عبر واتساب
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const requiredFields = [
+        { id: 'clientName', errId: 'err-clientName' },
+        { id: 'clientWhatsapp', errId: 'err-clientWhatsapp' },
+        { id: 'videoDescription', errId: 'err-videoDescription' },
+      ];
+
+      let firstInvalidInput = null;
+
+      requiredFields.forEach(({ id, errId }) => {
+        const input = document.getElementById(id);
+        const errEl = document.getElementById(errId);
+        if (!input.value.trim()) {
+          errEl.classList.remove('hidden');
+          input.classList.add('border-red-500');
+          if (!firstInvalidInput) firstInvalidInput = input;
+        } else {
+          errEl.classList.add('hidden');
+          input.classList.remove('border-red-500');
+        }
+      });
+
+      if (firstInvalidInput) {
+        firstInvalidInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        firstInvalidInput.focus();
+        showToast('من فضلك أكمل البيانات الأساسية المطلوبة أولاً', true);
+        return;
+      }
+
+      // رقم استقبال الطلبات على واتساب — صيغة دولية بدون صفر
+      const targetPhone = '201000441376';
+      const formattedMessage = buildFormattedOrderMessage();
+      const whatsappUrl = `https://wa.me/${targetPhone}?text=${encodeURIComponent(formattedMessage)}`;
+
+      // تحديث رابط إعادة الفتح وإظهار بانر التأكيد
+      const orderRefDisplay = document.getElementById('orderRefDisplay');
+      if (orderRefDisplay) orderRefDisplay.textContent = getOrderRef();
+      reopenWhatsappLink.href = whatsappUrl;
+      confirmationBanner.classList.remove('hidden');
+      confirmationBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      // فتح واتساب في نافذة جديدة
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      showToast('جاري تحويلك إلى واتساب لإرسال الطلب...');
+    });
+
+    // تهيئة المعاينة عند تحميل الصفحة
+    updateLivePreview();
+  </script>
+</body>
+</html>
